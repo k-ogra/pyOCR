@@ -269,13 +269,13 @@ class SnipperApp(QtWidgets.QWidget):
         # Kick off background loading of deck + note-type lists.
         threading.Thread(target=self._load_decks_and_models, daemon=True).start()
 
-        # Register Ctrl+Shift+S as a global hotkey via Win32 RegisterHotKey.
+        # Register Shift+S as a global hotkey via Win32 RegisterHotKey.
         # WM_HOTKEY arrives on the Qt main thread, no listener thread needed.
         self._hotkey_filter = HotkeyFilter(self.trigger_screenshot.emit)
         QtWidgets.QApplication.instance().installNativeEventFilter(self._hotkey_filter)
-        if not _user32.RegisterHotKey(None, HOTKEY_ID, MOD_CONTROL | MOD_SHIFT, VK_S):
+        if not _user32.RegisterHotKey(None, HOTKEY_ID, MOD_SHIFT, VK_S):
             err = ctypes.get_last_error()
-            print(f"RegisterHotKey failed (error {err}); Ctrl+Shift+S hotkey unavailable")
+            print(f"RegisterHotKey failed (error {err}); Shift+S hotkey unavailable")
 
     def closeEvent(self, event):
         _user32.UnregisterHotKey(None, HOTKEY_ID)
@@ -352,7 +352,7 @@ class SnipperApp(QtWidgets.QWidget):
 
         # Escape Anki search special characters, then build a field-restricted query.
         escaped = text.replace("\\", "\\\\").replace('"', '\\"')
-        fields = ["SentKanji", "Sentence", "Vocabulary-Kanji", "Vocabulary-Kana"]
+        fields = ["SentKanji", "Sentence", "Vocabulary-Kanji", "Vocabulary-Kana", "Front", "Back", "Target Word"]
         query = " OR ".join(f'"{f}:*{escaped}*"' for f in fields)
 
         self._anki_status.emit("Searching Anki...", "color: gray;")
